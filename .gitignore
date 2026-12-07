@@ -1,0 +1,15 @@
+# Compiled executables
+openmp_test
+mpi_test
+build/
+
+# Object and debugging files
+*.o
+*.d
+*.dSYM/
+
+# macOS
+.DS_Store
+
+# Editor settings
+.vscode/
