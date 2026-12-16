@@ -25,7 +25,7 @@ for (a,w,m,n),r in data.items():
     assert abs(100*s/n-float(r["Efficiency_percent"]))<0.01
 print("Validated",len(data),"measurements",base)
 ids="23P0038 23P0240 23P0213 23P0065 23P0233 23P0228".split()
-output="report/Parallel_Low_Pass_Filter.pdf"
+output="report/Docker_Summary.pdf"
 c=Canvas(output,pagesize=(595,842))
 c.setTitle("Parallel low-pass filtering | HPC Fall 2026")
 ink="#142F46"

@@ -80,6 +80,38 @@ sudo apt install build-essential mpich libmpich-dev
 make
 ```
 
+### Manual compilation
+
+The original single-command build also works with a GCC-backed MPI wrapper. On macOS, set `export OMPI_CXX="$(brew --prefix gcc)/bin/g++-16"` using the version installed by Homebrew and `export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"` first.
+
+From the project root, run:
+
+```bash
+mkdir -p build
+```
+
+Compile the application:
+
+```bash
+mpicxx -std=c++17 -O2 -fopenmp \
+-Ithird_party -Isrc -Isrc/common \
+src/filter_app.cpp \
+src/common/image.cpp \
+src/common/stb_implementation.cpp \
+src/sequential/low_pass_filter.cpp \
+src/openmp/low_pass_filter.cpp \
+src/mpi/low_pass_filter.cpp \
+-o build/filter_app
+```
+
+If compilation succeeds, the executable is:
+
+```text
+build/filter_app
+```
+
+You only need to compile again when source code changes.
+
 ### Native checks and experiments
 
 ```sh
@@ -88,7 +120,11 @@ bash tests/examples.sh
 make benchmark
 ```
 
-The tests use scratch files under `build/check`. Examples compare the three application modes and save PNGs under `results/examples`. Each benchmark creates a separate timestamped directory under `results/benchmarks`, with raw and consolidated results for each strength. Existing CSVs remain available. The report uses run_20261216_134733. Rebuild the PDF from that snapshot with Python 3, ReportLab and python report/generate.py. See [the project report](report/Parallel_Low_Pass_Filter.pdf) for measured results.
+The tests use scratch files under `build/check`. Examples compare the three application modes and save PNGs under `results/examples`. Each benchmark creates a separate timestamped directory under `results/benchmarks`, with raw and consolidated results for each strength. Existing CSVs remain available. The [full project report](report/Parallel_Low_Pass_Filter.pdf) uses the Mac measurements in `results/benchmarks/archive/performance_analysis_20261215_200156.csv` and a separate Docker study in `run_20261216_134733`. The [editable Word report](report/Parallel_Low_Pass_Filter.docx) is the source for the full PDF. Export it using Word. The optional `python report/generate.py` command produces only a separate Docker summary using ReportLab.
+
+For the original Mac-only workflow, `bash benchmarks/scripts/run_macos_original.sh` retains the script from commit 6ed018b unchanged. It requires Homebrew GCC 16 and Open MPI, archives and replaces the top-level benchmark files and prompts for the combined CSV path. Press Return for the default. The portable `make benchmark` keeps existing runs in place.
+
+Run `bash tests/checker.sh` after building to compare the three methods on a transparent 257 x 193 image.
 
 The commands below assume a native installation. Docker users can use the launch commands above instead.
 
