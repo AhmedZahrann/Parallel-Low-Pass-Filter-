@@ -20,7 +20,11 @@ namespace
 {
 
     constexpr int KERNEL_SIZE = 3;
-    constexpr double ALPHA = 1.0;
+    #ifndef BLUR_ALPHA
+#define BLUR_ALPHA 1.0
+#endif
+    constexpr double ALPHA = BLUR_ALPHA;
+    static_assert(ALPHA >= 0 && ALPHA <= 1);
     constexpr int REPETITIONS = 7;
 
     // Return the median of the measured execution times.
@@ -143,7 +147,7 @@ namespace
 
         csv << median << ','
             << speedup << ','
-            << efficiency << '\n';
+            << efficiency << ',' << (implementation == "Sequential" ? "REFERENCE" : "PASS") << '\n';
     }
 
 } // namespace
@@ -175,7 +179,7 @@ int main()
         csv << ",run" << i << "_ms";
     }
 
-    csv << ",median_ms,speedup,efficiency_percent\n";
+    csv << ",median_ms,speedup,efficiency_percent,correctness\n";
 
     const std::array<std::string, 2> input_paths = {
         "data/input/sample.png",

@@ -289,7 +289,8 @@ namespace
             }
             out.speedup = out.sequential_baseline_ms / out.median_ms;
             out.efficiency_percent = out.speedup / static_cast<double>(out.workers) * 100.0;
-            out.correctness = "Not recorded in shared CSV";
+            out.correctness = shared.columns.count("correctness")
+                ? field(shared, row, "correctness") : "Not recorded in shared CSV";
             report_rows.push_back(std::move(out));
         }
         return true;

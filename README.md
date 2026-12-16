@@ -38,35 +38,60 @@ HPC-Project/
 └── third_party/          # STB image libraries
 ```
 
-## 3. Build the Application
+## 3. Build, test and benchmark
 
-From the project root, run:
+### Windows PowerShell or macOS with Docker Desktop
 
-```bash
-mkdir -p build
+Start Docker Desktop in Linux container mode. From the project root run:
+
+```sh
+docker compose build hpc
+docker compose run --rm hpc make
+docker compose run --rm hpc make test
+docker compose run --rm hpc bash tests/examples.sh
+docker compose run --rm hpc make benchmark
 ```
 
-Compile the application:
+Launch the interactive application with one of these commands:
 
-```bash
-mpicxx -std=c++17 -O2 -fopenmp \
--Ithird_party -Isrc \
-src/filter_app.cpp \
-src/common/image.cpp \
-src/common/stb_implementation.cpp \
-src/sequential/low_pass_filter.cpp \
-src/openmp/low_pass_filter.cpp \
-src/mpi/low_pass_filter.cpp \
--o build/filter_app
+```sh
+docker compose run --rm hpc ./build/filter_app
+docker compose run --rm hpc mpiexec -n 4 ./build/filter_app
 ```
 
-If compilation succeeds, the executable is:
+Enter project-relative paths such as `data/input/sample.png`. Files under `results/` persist on the host. Docker keeps Linux binaries in a separate volume so a native Mac build can use the same checkout. Allocate at least eight logical CPUs for the full benchmark when possible.
 
-```text
-build/filter_app
+### Native macOS
+
+Install Xcode Command Line Tools and Homebrew, then run:
+
+```sh
+brew install gcc open-mpi
+make
 ```
 
-You only need to compile again when source code changes.
+The Makefile selects Homebrew's versioned GNU C++ compiler, sets the SDK path and uses the same compiler through Open MPI. To override it use, for example, `make CXX=g++-16` with your installed version. Avoid Apple's default clang++ with the GNU OpenMP flags. If Open MPI reports insufficient slots, use a machine with more available cores for timings. For correctness tests only, you can run `OMPI_MCA_rmaps_base_oversubscribe=1 make test`.
+
+### Native Linux or Ubuntu under WSL
+
+```sh
+sudo apt update
+sudo apt install build-essential mpich libmpich-dev
+make
+```
+
+### Native checks and experiments
+
+```sh
+make test
+bash tests/examples.sh
+make benchmark
+```
+
+The tests use scratch files under `build/check`. Examples compare the three application modes and save PNGs under `results/examples`. Each benchmark creates a separate timestamped directory under `results/benchmarks`, with raw and consolidated results for each strength. Existing CSVs remain available. The report uses run_20261216_134733. Rebuild the PDF from that snapshot with Python 3, ReportLab and python report/generate.py. See [the project report](report/Parallel_Low_Pass_Filter.pdf) for measured results.
+
+The commands below assume a native installation. Docker users can use the launch commands above instead.
+
 
 ## 4. Run the Application
 
@@ -121,7 +146,7 @@ The application asks for:
 
 Larger kernel sizes generally produce stronger blur.
 
-**Important:** Enter a complete output filename ending in `.png`. The output directory must already exist.
+**Important:** Enter a complete output filename ending in `.png`. The application creates missing parent directories.
 
 ## 6. Available Input Images
 
@@ -164,3 +189,10 @@ results/benchmarks/
 - OpenMP thread count is selected when running OpenMP mode.
 - MPI process count is selected using `mpirun -np`.
 - The image I/O library is used only for reading and writing images; the filtering algorithms are implemented in C++.
+
+## 9. Limits and interpretation
+
+- OpenMP accepts 1 through the number of processors reported by its runtime.
+- MPI requires no more processes than image rows. With multiple processes, floor(height / processes) must be at least floor(kernel / 2) for a single neighbor exchange. RGBA input bytes must fit an MPI signed integer count.
+- Use practical odd kernels. Work grows quadratically with kernel width and large padding can exhaust memory.
+- The shared CSV labels the sequential baseline REFERENCE. PASS means the parallel output matched the sequential output. The report reader still accepts earlier CSVs without a correctness column.

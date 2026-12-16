@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
 {
 
     const std::string input_path =
-        (argc >= 2) ? argv[1] : input_path;
+        (argc >= 2) ? argv[1] : "data/input/sample.png";
     {
 
         std::string error;
@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
         image_io::Image original;
 
         if (!image_io::load_image(
-                "data/input/sample.png", original, error))
+                input_path, original, error))
         {
 
             std::cerr << error << '\n';

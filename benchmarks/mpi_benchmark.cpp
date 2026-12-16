@@ -21,7 +21,11 @@ namespace
 {
 
     constexpr int KERNEL_SIZE = 3;
-    constexpr double ALPHA = 1.0;
+    #ifndef BLUR_ALPHA
+#define BLUR_ALPHA 1.0
+#endif
+    constexpr double ALPHA = BLUR_ALPHA;
+    static_assert(ALPHA >= 0 && ALPHA <= 1);
     constexpr int REPETITIONS = 7;
 
     double calculate_median(std::vector<double> values)

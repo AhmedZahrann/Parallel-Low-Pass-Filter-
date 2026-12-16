@@ -128,17 +128,17 @@ namespace
     {
         while (true)
         {
-            if (!read_integer("OpenMP thread count (1-8): ", thread_count))
+            if (!read_integer("OpenMP thread count (positive integer): ", thread_count))
             {
                 return false;
             }
 
-            if (thread_count >= 1 && thread_count <= 8)
+            if (thread_count >= 1 && thread_count <= omp_get_num_procs())
             {
                 return true;
             }
 
-            std::cout << "Please choose between 1 and 8 threads (the tested configurations).\n";
+            std::cout << "Choose between 1 and " << omp_get_num_procs() << " threads.\n";
         }
     }
 
@@ -354,6 +354,7 @@ int main(int argc, char *argv[])
                 else
                 {
                     std::cout << "\nRunning OpenMP with " << thread_count << " thread(s)...\n";
+                    omp_set_dynamic(0);
                     omp_set_num_threads(thread_count);
                     filter_success = openmp::apply_low_pass_filter(
                         input, kernel_size, alpha, output, error);

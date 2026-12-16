@@ -1,0 +1,10 @@
+services:
+  hpc:
+    build: .
+    network_mode: none
+    volumes:
+      - .:/project
+      - linux-build:/project/build
+    command: make
+volumes:
+  linux-build:
