@@ -9,52 +9,44 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
-#include <limits>
+#include <sstream>
 #include <string>
 
 namespace
 {
 
-    bool read_integer(const std::string &prompt, int &value)
+    template <typename T>
+    bool read_number(const std::string &prompt, T &value, const char *error)
     {
+        std::string line;
         while (true)
         {
             std::cerr << prompt << std::flush;
-            if (std::cin >> value)
-            {
-                return true;
-            }
-
-            if (std::cin.eof())
+            if (!std::getline(std::cin, line))
             {
                 return false;
             }
 
-            std::cout << "Invalid input. Please enter an integer.\n";
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::istringstream input(line);
+            T parsed;
+            if ((input >> parsed) && (input >> std::ws).eof())
+            {
+                value = parsed;
+                return true;
+            }
+
+            std::cout << error << '\n';
         }
+    }
+
+    bool read_integer(const std::string &prompt, int &value)
+    {
+        return read_number(prompt, value, "Invalid input. Please enter an integer.");
     }
 
     bool read_double(const std::string &prompt, double &value)
     {
-        while (true)
-        {
-            std::cerr << prompt << std::flush;
-            if (std::cin >> value)
-            {
-                return true;
-            }
-
-            if (std::cin.eof())
-            {
-                return false;
-            }
-
-            std::cout << "Invalid input. Please enter a number.\n";
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        }
+        return read_number(prompt, value, "Invalid input. Please enter a number.");
     }
 
     bool read_nonempty_line(const std::string &prompt, std::string &value)

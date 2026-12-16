@@ -194,6 +194,7 @@ The repository includes:
 | `sample_1024x1024.png` | 1024 × 1024 |
 | `sample_517x513.png`   | 517 × 513   |
 | `sample_37x53.png`     | 37 × 53     |
+| `checker.png`          | 257 × 193   |
 
 Example input path:
 
