@@ -195,6 +195,17 @@ The repository includes:
 | `sample_517x513.png`   | 517 × 513   |
 | `sample_37x53.png`     | 37 × 53     |
 | `checker.png`          | 257 × 193   |
+| `checker_512.png`      | 512 × 512   |
+| `zone_512.png`         | 512 × 512   |
+| `zone_1024.png`        | 1024 × 1024 |
+
+### Multiple-dataset performance comparison
+
+Run `bash benchmarks/scripts/run_datasets.sh` from the repository root, or use `docker compose run --rm hpc bash benchmarks/scripts/run_datasets.sh` after building the Docker image.
+
+Appendix C of the [report](report/Parallel_Low_Pass_Filter.pdf) compares a portrait, transparent checker pattern and grayscale zone plate at 512 × 512, plus five additional inputs across these image families. Each of eight inputs uses the same 3 × 3 kernel at full strength, one serial baseline, and 1, 2, 4 and 8 workers for each parallel method. Each configuration has a warm-up and seven timed calls.
+
+Each run creates `results/benchmarks/datasets_<timestamp>/` with one directory per input pair. The runner supplies the existing benchmark executables with two temporary symbolic links per pair. Use `inputs.txt` and the decoded width and height together to identify each image. Equal-sized inputs from different families have separate CSV files. The original strength sweep remains available through `make benchmark`.
 
 Example input path:
 

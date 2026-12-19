@@ -1,0 +1,2 @@
+zone_512.png
+zone_1024.png

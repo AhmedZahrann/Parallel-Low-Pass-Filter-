@@ -1,0 +1,2 @@
+sample.png
+sample_1024x1024.png
