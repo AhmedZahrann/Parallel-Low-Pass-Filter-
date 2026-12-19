@@ -120,7 +120,7 @@ bash tests/examples.sh
 make benchmark
 ```
 
-The tests use scratch files under `build/check`. Examples compare the three application modes and save PNGs under `results/examples`. Each benchmark creates a separate timestamped directory under `results/benchmarks`, with raw and consolidated results for each strength. Existing CSVs remain available. The [full project report](report/Parallel_Low_Pass_Filter.pdf) uses the Mac measurements in `results/benchmarks/archive/performance_analysis_20261215_200156.csv` and a separate Docker study in `run_20261216_134733`. The optional `python report/generate.py` command produces only a separate Docker summary using ReportLab.
+The tests use scratch files under `build/check`. Examples compare the three application modes and save PNGs under `results/examples`. Each benchmark creates a separate timestamped directory under `results/benchmarks`, with raw and consolidated results for each strength. Existing CSVs remain available. The [full project report](report/Parallel_Low_Pass_Filter.pdf) uses the Mac measurements in `results/benchmarks/archive/performance_analysis_20261215_200156.csv` and the Docker measurements in `datasets_20261219_170451` and `datasets_20261219_172056`. The [benchmark summary](results/benchmarks/Team21_Benchmarks.csv) covers all 144 configurations at 3 × 3 and full strength. Compare times within the same study and input. The optional `python report/generate.py` command produces only a separate Docker summary using ReportLab.
 
 For the original Mac-only workflow, `bash benchmarks/scripts/run_macos_original.sh` retains the script from commit 6ed018b unchanged. It requires Homebrew GCC 16 and Open MPI, archives and replaces the top-level benchmark files and prompts for the combined CSV path. Press Return for the default. The portable `make benchmark` keeps existing runs in place.
 
@@ -201,7 +201,7 @@ The repository includes:
 
 ### Real photographs
 
-[Appendix D, pages 32-37](report/Parallel_Low_Pass_Filter.pdf) compares six additional photographs. See the [filtered PNGs](results/photos/) and [raw measurements](results/benchmarks/datasets_20261219_172056/).
+[Page 22 of the report](report/Parallel_Low_Pass_Filter.pdf) compares six additional photographs. See the [filtered PNGs](results/photos/) and [raw measurements](results/benchmarks/datasets_20261219_172056/).
 
 | File in data/input | Pixels | Subject and credit |
 |---|---|---|
@@ -216,11 +216,19 @@ The repository includes:
 
 Run `bash benchmarks/scripts/run_datasets.sh --photos-only` for the six photographs. Running the script without arguments includes all 14 inputs. After `make`, use `bash tests/photos.sh` to compare the PNGs from all three methods. For Docker, prefix each command with `docker compose run --rm hpc`.
 
+### Kernel size at full strength
+
+[Page 18 of the report](report/Parallel_Low_Pass_Filter.pdf) shows how the larger window softens the whiskers and fur. Sequential, OpenMP with four threads and MPI with four processes produced identical PNGs for each kernel.
+
+| 3 × 3, strength 1 | 9 × 9, strength 1 |
+|---|---|
+| ![Chelsea with a 3 × 3 filter](results/photos/chelsea.png) | ![Chelsea with a 9 × 9 filter](results/photos/chelsea_9x9.png) |
+
 ### Multiple-dataset performance comparison
 
 Run `bash benchmarks/scripts/run_datasets.sh` from the repository root, or use `docker compose run --rm hpc bash benchmarks/scripts/run_datasets.sh` after building the Docker image.
 
-Appendix C of the [report](report/Parallel_Low_Pass_Filter.pdf) compares a portrait, transparent checker pattern and grayscale zone plate at 512 × 512, plus five additional inputs across these image families. Each of eight inputs uses the same 3 × 3 kernel at full strength, one serial baseline, and 1, 2, 4 and 8 workers for each parallel method. Each configuration has a warm-up and seven timed calls.
+Page 21 of the [report](report/Parallel_Low_Pass_Filter.pdf) compares a portrait, transparent checker pattern and grayscale zone plate at 512 × 512, plus five additional inputs across these image families. Each of eight inputs uses the same 3 × 3 kernel at full strength, one serial baseline, and 1, 2, 4 and 8 workers for each parallel method. Each configuration has a warm-up and seven timed calls.
 
 Each run creates `results/benchmarks/datasets_<timestamp>/` with one directory per input pair. The runner supplies the existing benchmark executables with two temporary symbolic links per pair. Use `inputs.txt` and the decoded width and height together to identify each image. Equal-sized inputs from different families have separate CSV files. The original strength sweep remains available through `make benchmark`.
 
