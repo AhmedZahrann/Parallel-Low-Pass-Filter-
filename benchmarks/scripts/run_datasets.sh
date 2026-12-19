@@ -26,8 +26,13 @@ run_pair() (
     cp results/benchmarks/*.csv "$out/$group/"
     printf '%s\n' "$2" "$3" > "$out/$group/inputs.txt"
 )
+if [[ ${1:-} != --photos-only ]]; then
 run_pair portrait sample.png sample_1024x1024.png
 run_pair checker checker.png checker_512.png
 run_pair zone zone_512.png zone_1024.png
 run_pair irregular sample_37x53.png sample_517x513.png
+fi
+run_pair astronaut_coffee astronaut.png coffee.png
+run_pair camera_cat camera.png chelsea.png
+run_pair grass_space grass.png hubble.png
 echo "Results in $out"

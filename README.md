@@ -199,6 +199,23 @@ The repository includes:
 | `zone_512.png`         | 512 × 512   |
 | `zone_1024.png`        | 1024 × 1024 |
 
+### Real photographs
+
+[Appendix D, pages 32-37](report/Parallel_Low_Pass_Filter.pdf) compares six additional photographs. See the [filtered PNGs](results/photos/) and [raw measurements](results/benchmarks/datasets_20261219_172056/).
+
+| File in data/input | Pixels | Subject and credit |
+|---|---|---|
+| astronaut.png | 512 × 512 | Eileen Collins, NASA, public domain |
+| coffee.png | 600 × 400 | Rachel Michetti, CC0 |
+| camera.png | 512 × 512 | Lav Varshney, CC0 |
+| chelsea.png | 451 × 300 | Chelsea the cat, Stefan van der Walt, CC0 |
+| grass.png | 512 × 512 | Grass texture, DeviantArt via scikit-image, CC0 |
+| hubble.png | 1000 × 872 | Hubble deep field, NASA, public domain |
+
+[Source files](https://github.com/scikit-image/scikit-image/tree/v0.25.2/skimage/data) and [credits and reuse terms](https://scikit-image.org/docs/stable/api/skimage.data.html). The first five PNGs are unchanged. The project decoded hubble_deep_field.jpg and saved the full-resolution PNG using the identity filter.
+
+Run `bash benchmarks/scripts/run_datasets.sh --photos-only` for the six photographs. Running the script without arguments includes all 14 inputs. After `make`, use `bash tests/photos.sh` to compare the PNGs from all three methods. For Docker, prefix each command with `docker compose run --rm hpc`.
+
 ### Multiple-dataset performance comparison
 
 Run `bash benchmarks/scripts/run_datasets.sh` from the repository root, or use `docker compose run --rm hpc bash benchmarks/scripts/run_datasets.sh` after building the Docker image.
